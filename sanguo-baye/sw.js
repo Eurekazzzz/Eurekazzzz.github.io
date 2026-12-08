@@ -1,4 +1,4 @@
-var VERSION = 'baye-v1';
+var VERSION = 'baye-v2';
 var ASSETS = [
   './',
   './index.html',

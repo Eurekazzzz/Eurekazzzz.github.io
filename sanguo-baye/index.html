@@ -16,46 +16,43 @@
     * { margin:0; padding:0; box-sizing:border-box; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
     html, body { height:100%; overflow:hidden; background:#10121c; touch-action:none; overscroll-behavior:none;
         font-family:-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
-    #app { display:flex; height:100%; gap:6px;
+    #app { display:flex; height:100%;
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-    .side { flex:0 0 22%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-    #center { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+    .side { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 4px; }
+    #center { flex:0 0 auto; height:100%; display:flex; align-items:center; justify-content:center; }
 
     /* ---- LCD ---- */
-    #bezel { background:#23263a; border-radius:14px; padding:10px;
-        box-shadow: inset 0 0 0 2px #34395a, 0 4px 18px rgba(0,0,0,.5); }
-    #lcd { display:block; background:silver; border-radius:3px; image-rendering:pixelated; image-rendering:crisp-edges; }
-    #titlebar { display:flex; align-items:center; gap:12px; color:#8a90b8; font-size:12px; }
-    #savbtn { background:#23263a; color:#cfd3ec; border:1px solid #3a3f5c; border-radius:14px;
-        padding:4px 14px; font-size:12px; }
-    #savbtn:active { background:#3d9970; }
-    #homebtn { color:#8a90b8; font-size:12px; text-decoration:none; }
+    #lcd { display:block; background:silver; image-rendering:pixelated; image-rendering:crisp-edges; }
+    #savbtn, #homebtn { text-decoration:none; text-align:center; }
+    #savbtn:active, #homebtn:active { background:#3d9970; border-color:#5fc79a; color:#fff; }
 
     /* ---- D-pad ---- */
     #dpad { display:grid; grid-template-columns:repeat(3, var(--dp)); grid-template-rows:repeat(3, var(--dp));
-        --dp: clamp(44px, 12.5vmin, 78px); gap:3px; }
+        --dp: clamp(24px, calc((var(--side, 120px) - 14px) / 3), 78px); gap:3px; }
     .key { background:#23263a; border:1px solid #3a3f5c; color:#cfd3ec; border-radius:10px;
         display:flex; align-items:center; justify-content:center; font-size:calc(var(--dp) * .42); touch-action:none; }
     .key.active { background:#3d9970; border-color:#5fc79a; color:#fff; }
-    #dpad .hub { background:#1b1e2e; border-radius:50%; border:1px solid #2c3050; }
+    #dpad .hub { grid-area:2/2; background:#1b1e2e; border-radius:50%; border:1px solid #2c3050; }
     #k-up    { grid-area:1/2; border-radius:10px 10px 4px 4px; }
     #k-left  { grid-area:2/1; border-radius:10px 4px 4px 10px; }
     #k-right { grid-area:2/3; border-radius:4px 10px 10px 4px; }
     #k-down  { grid-area:3/2; border-radius:4px 4px 10px 10px; }
 
     /* ---- Action buttons ---- */
-    #actions { display:flex; flex-direction:column; align-items:center; gap:calc(10px + 1vmin); }
-    .ab-row { display:flex; gap:14px; align-items:center; }
-    .round { width:clamp(56px, 15vmin, 92px); height:clamp(56px, 15vmin, 92px); border-radius:50%;
-        border:none; color:#fff; font-size:clamp(15px, 3.4vmin, 21px); font-weight:600;
+    #actions { display:flex; flex-direction:column; align-items:center; gap:calc(6px + 1vmin); width:100%; }
+    .ab-row { display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap; }
+    .round { width:clamp(44px, calc(var(--side, 120px) * .55), 92px); height:clamp(44px, calc(var(--side, 120px) * .55), 92px); border-radius:50%;
+        border:none; color:#fff; font-size:clamp(13px, calc(var(--side, 120px) * .18), 21px); font-weight:600;
         display:flex; align-items:center; justify-content:center; touch-action:none;
         box-shadow: 0 3px 0 rgba(0,0,0,.45); }
     .round.active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45); filter:brightness(1.25); }
     #k-enter { background:#0074d9; }
     #k-exit  { background:#ff851b; }
     .pill { background:#23263a; border:1px solid #3a3f5c; color:#cfd3ec; border-radius:16px;
-        padding:8px 16px; font-size:clamp(12px, 2.8vmin, 16px); touch-action:none; }
+        padding:6px 10px; font-size:clamp(11px, 2.6vmin, 15px); touch-action:none; }
     .pill.active { background:#3d9970; border-color:#5fc79a; color:#fff; }
+    .meta { margin-top:calc(4px + 1vmin); }
+    .meta .pill { font-size:clamp(10px, 2.2vmin, 13px); padding:5px 9px; }
 
     /* ---- Overlays ---- */
     .overlay { position:fixed; inset:0; z-index:100; background:#10121c; color:#cfd3ec;
@@ -79,22 +76,19 @@
         </div>
     </div>
     <div id="center">
-        <div id="bezel"><canvas id="lcd" width="640" height="384"></canvas></div>
-        <div id="titlebar">
-            <span>三国霸业 · 步步高原版</span>
-            <button id="savbtn" type="button">存档管理</button>
-            <a id="homebtn" href="../">首页</a>
-        </div>
+        <canvas id="lcd" width="640" height="384"></canvas>
     </div>
     <div class="side">
         <div id="actions">
-            <div class="ab-row">
-                <button class="round" id="k-exit" type="button">退出</button>
-                <button class="round" id="k-enter" type="button">确定</button>
-            </div>
+            <button class="round" id="k-exit" type="button">退出</button>
+            <button class="round" id="k-enter" type="button">确定</button>
             <div class="ab-row">
                 <button class="pill" id="k-search" type="button">搜索</button>
                 <button class="pill" id="k-help" type="button">帮助</button>
+            </div>
+            <div class="ab-row meta">
+                <button class="pill" id="savbtn" type="button">存档</button>
+                <a class="pill" id="homebtn" href="../">首页</a>
             </div>
         </div>
     </div>
@@ -129,14 +123,20 @@
     document.onkeydown = onKeyDown;
 
     function fitScreen() {
-        var center = document.getElementById('center');
+        var app = document.getElementById('app');
         var canvas = document.getElementById('lcd');
-        var titleH = document.getElementById('titlebar').offsetHeight;
-        var availW = center.clientWidth - 20 - 4;
-        var availH = center.clientHeight - titleH - 6 - 20 - 4;
-        var scale = Math.min(availW / canvas.width, availH / canvas.height);
-        canvas.style.width = Math.floor(canvas.width * scale) + 'px';
-        canvas.style.height = Math.floor(canvas.height * scale) + 'px';
+        var cs = getComputedStyle(app);
+        var appW = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var appH = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        var minSide = 86;
+        var h = appH, w = h * canvas.width / canvas.height;
+        if (w > appW - minSide * 2) {
+            w = Math.max(0, appW - minSide * 2);
+            h = w * canvas.height / canvas.width;
+        }
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        app.style.setProperty('--side', Math.max(0, (appW - w) / 2) + 'px');
     }
 
     var portraitMQ = window.matchMedia('(orientation: portrait)');
