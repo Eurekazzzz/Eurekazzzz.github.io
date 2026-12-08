@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>三国霸业</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="三国霸业">
+<meta name="theme-color" content="#10121c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; overflow:hidden; background:#10121c; touch-action:none; overscroll-behavior:none;
+        font-family:-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    #app { display:flex; height:100%; gap:6px;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .side { flex:0 0 22%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    #center { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+
+    /* ---- LCD ---- */
+    #bezel { background:#23263a; border-radius:14px; padding:10px;
+        box-shadow: inset 0 0 0 2px #34395a, 0 4px 18px rgba(0,0,0,.5); }
+    #lcd { display:block; background:silver; border-radius:3px; image-rendering:pixelated; image-rendering:crisp-edges; }
+    #titlebar { display:flex; align-items:center; gap:12px; color:#8a90b8; font-size:12px; }
+    #savbtn { background:#23263a; color:#cfd3ec; border:1px solid #3a3f5c; border-radius:14px;
+        padding:4px 14px; font-size:12px; }
+    #savbtn:active { background:#3d9970; }
+    #homebtn { color:#8a90b8; font-size:12px; text-decoration:none; }
+
+    /* ---- D-pad ---- */
+    #dpad { display:grid; grid-template-columns:repeat(3, var(--dp)); grid-template-rows:repeat(3, var(--dp));
+        --dp: clamp(44px, 12.5vmin, 78px); gap:3px; }
+    .key { background:#23263a; border:1px solid #3a3f5c; color:#cfd3ec; border-radius:10px;
+        display:flex; align-items:center; justify-content:center; font-size:calc(var(--dp) * .42); touch-action:none; }
+    .key.active { background:#3d9970; border-color:#5fc79a; color:#fff; }
+    #dpad .hub { background:#1b1e2e; border-radius:50%; border:1px solid #2c3050; }
+    #k-up    { grid-area:1/2; border-radius:10px 10px 4px 4px; }
+    #k-left  { grid-area:2/1; border-radius:10px 4px 4px 10px; }
+    #k-right { grid-area:2/3; border-radius:4px 10px 10px 4px; }
+    #k-down  { grid-area:3/2; border-radius:4px 4px 10px 10px; }
+
+    /* ---- Action buttons ---- */
+    #actions { display:flex; flex-direction:column; align-items:center; gap:calc(10px + 1vmin); }
+    .ab-row { display:flex; gap:14px; align-items:center; }
+    .round { width:clamp(56px, 15vmin, 92px); height:clamp(56px, 15vmin, 92px); border-radius:50%;
+        border:none; color:#fff; font-size:clamp(15px, 3.4vmin, 21px); font-weight:600;
+        display:flex; align-items:center; justify-content:center; touch-action:none;
+        box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+    .round.active { transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45); filter:brightness(1.25); }
+    #k-enter { background:#0074d9; }
+    #k-exit  { background:#ff851b; }
+    .pill { background:#23263a; border:1px solid #3a3f5c; color:#cfd3ec; border-radius:16px;
+        padding:8px 16px; font-size:clamp(12px, 2.8vmin, 16px); touch-action:none; }
+    .pill.active { background:#3d9970; border-color:#5fc79a; color:#fff; }
+
+    /* ---- Overlays ---- */
+    .overlay { position:fixed; inset:0; z-index:100; background:#10121c; color:#cfd3ec;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; }
+    #rotate { display:none; font-size:18px; }
+    #rotate .phone { font-size:56px; animation:spin-hint 1.6s ease-in-out infinite; }
+    @keyframes spin-hint { 0%,20% { transform:rotate(0); } 60%,100% { transform:rotate(90deg); } }
+    #loading { font-size:16px; color:#8a90b8; }
+    .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+    <div class="side">
+        <div id="dpad">
+            <div class="key" id="k-up">▲</div>
+            <div class="key" id="k-left">◀</div>
+            <div class="hub"></div>
+            <div class="key" id="k-right">▶</div>
+            <div class="key" id="k-down">▼</div>
+        </div>
+    </div>
+    <div id="center">
+        <div id="bezel"><canvas id="lcd" width="640" height="384"></canvas></div>
+        <div id="titlebar">
+            <span>三国霸业 · 步步高原版</span>
+            <button id="savbtn" type="button">存档管理</button>
+            <a id="homebtn" href="../">首页</a>
+        </div>
+    </div>
+    <div class="side">
+        <div id="actions">
+            <div class="ab-row">
+                <button class="round" id="k-exit" type="button">退出</button>
+                <button class="round" id="k-enter" type="button">确定</button>
+            </div>
+            <div class="ab-row">
+                <button class="pill" id="k-search" type="button">搜索</button>
+                <button class="pill" id="k-help" type="button">帮助</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="rotate"><div class="phone">📱</div><div>请旋转手机至横屏游玩</div></div>
+<div class="overlay" id="loading">正在加载模拟器…</div>
+
+<script src="js/jquery.min.js"></script>
+<script src="js/encoding-indexes.js"></script>
+<script src="js/encoding.js"></script>
+<script src="js/sprintf.js"></script>
+<script src="js/lzma_worker-min.js"></script>
+<script src="js/base64.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/lcd.js"></script>
+<script>
+    localStorage['baye/libpath'] = 'libs/SGBY.lib';
+    localStorage['baye/libname'] = '步步高原版';
+    localStorage['baye/resolution'] = '0';
+
+    goHome = function() { location.reload(); };
+    redirect = function() { location.reload(); };
+    baye.blurScreen = lcdBlur;
+
+    Module.postRun = function() {
+        lcdInit();
+        bayeMain();
+        document.getElementById('loading').classList.add('hidden');
+        fitScreen();
+    };
+    document.onkeydown = onKeyDown;
+
+    function fitScreen() {
+        var center = document.getElementById('center');
+        var canvas = document.getElementById('lcd');
+        var titleH = document.getElementById('titlebar').offsetHeight;
+        var availW = center.clientWidth - 20 - 4;
+        var availH = center.clientHeight - titleH - 6 - 20 - 4;
+        var scale = Math.min(availW / canvas.width, availH / canvas.height);
+        canvas.style.width = Math.floor(canvas.width * scale) + 'px';
+        canvas.style.height = Math.floor(canvas.height * scale) + 'px';
+    }
+
+    var portraitMQ = window.matchMedia('(orientation: portrait)');
+    function checkOrientation() {
+        document.getElementById('rotate').style.display = portraitMQ.matches ? 'flex' : 'none';
+        fitScreen();
+    }
+    if (portraitMQ.addEventListener) portraitMQ.addEventListener('change', checkOrientation);
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', function(){ setTimeout(checkOrientation, 100); });
+
+    function pressKey(code) {
+        if (typeof _bayeSendKey === 'function') sendKey(code);
+    }
+    function bindKey(id, code, repeat) {
+        var el = document.getElementById(id);
+        var holdTimer = null, repeatTimer = null;
+        function stop() {
+            el.classList.remove('active');
+            clearTimeout(holdTimer); clearInterval(repeatTimer);
+            holdTimer = repeatTimer = null;
+        }
+        el.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            if (el.setPointerCapture && e.pointerId != null) { try { el.setPointerCapture(e.pointerId); } catch(_){} }
+            el.classList.add('active');
+            pressKey(code);
+            if (repeat) {
+                holdTimer = setTimeout(function() {
+                    repeatTimer = setInterval(function(){ pressKey(code); }, 150);
+                }, 350);
+            }
+        });
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+        el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    }
+    bindKey('k-up', VK_UP, true);
+    bindKey('k-down', VK_DOWN, true);
+    bindKey('k-left', VK_LEFT, true);
+    bindKey('k-right', VK_RIGHT, true);
+    bindKey('k-enter', VK_ENTER, false);
+    bindKey('k-exit', VK_EXIT, false);
+    bindKey('k-search', VK_SEARCH, false);
+    bindKey('k-help', VK_HELP, false);
+
+    document.getElementById('savbtn').addEventListener('click', function(){ location.href = 'sav.html'; });
+
+    // 屏幕点选：pointer 统一鼠标/触摸/笔，坐标换算后送引擎触摸通道
+    (function() {
+        var lcd = document.getElementById('lcd');
+        var active = null;
+        function send(type, e) {
+            if (typeof _bayeSendTouchEvent !== 'function') return;
+            var rect = lcd.getBoundingClientRect();
+            var gx = (e.clientX - rect.left) / rect.width * lcdWidth;
+            var gy = (e.clientY - rect.top) / rect.height * lcdHeight;
+            _bayeSendTouchEvent(type, gx, gy);
+        }
+        lcd.addEventListener('pointerdown', function(e) {
+            e.preventDefault();
+            if (active !== null) return;
+            active = e.pointerId;
+            try { lcd.setPointerCapture(e.pointerId); } catch (_) {}
+            send(1, e);
+        });
+        lcd.addEventListener('pointermove', function(e) {
+            if (active === e.pointerId) send(3, e);
+        });
+        lcd.addEventListener('pointerup', function(e) {
+            if (active !== e.pointerId) return;
+            active = null;
+            send(2, e);
+        });
+        lcd.addEventListener('pointercancel', function(e) {
+            if (active !== e.pointerId) return;
+            active = null;
+            send(4, e);
+        });
+    })();
+    document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+    document.addEventListener('dblclick', function(e){ e.preventDefault(); });
+
+    checkOrientation();
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function(){});
+        });
+    }
+</script>
+<script src="js/baye.js"></script>
+</body>
+</html>

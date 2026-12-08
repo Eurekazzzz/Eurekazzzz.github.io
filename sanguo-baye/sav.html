@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>存档管理 - 三国霸业</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10121c">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { background:#10121c; color:#cfd3ec; font-family:-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); max-width:560px; margin:0 auto; }
+    h1 { font-size:20px; margin-bottom:4px; }
+    .sub { color:#8a90b8; font-size:12px; margin-bottom:16px; }
+    .card { background:#1b1e2e; border:1px solid #2c3050; border-radius:12px; padding:14px; margin-bottom:12px; }
+    .card h2 { font-size:15px; margin-bottom:6px; }
+    .meta { color:#8a90b8; font-size:12px; margin-bottom:10px; word-break:break-all; }
+    button { background:#3d9970; color:#fff; border:none; border-radius:10px; padding:10px 18px;
+        font-size:15px; font-weight:600; }
+    button:active { filter:brightness(1.2); }
+    button.gray { background:#23263a; border:1px solid #3a3f5c; color:#cfd3ec; }
+    button:disabled { opacity:.4; }
+    #tip { margin:12px 0; font-size:14px; min-height:20px; }
+    #tip.err { color:#ff6b6b; }
+    #tip.ok { color:#5fc79a; }
+    textarea { width:100%; height:90px; background:#10121c; color:#cfd3ec; border:1px solid #3a3f5c;
+        border-radius:8px; padding:8px; font-size:12px; margin:8px 0; -webkit-user-select:text; user-select:text; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    a.back { display:inline-block; margin-top:8px; color:#8a90b8; font-size:14px; text-decoration:none; }
+    input[type=file] { display:none; }
+</style>
+</head>
+<body>
+<h1>存档管理</h1>
+<div class="sub">导出为文件备份到「文件」App；导入会载入到第 4 存档位（与原站一致）。</div>
+<div id="slots"></div>
+
+<div class="card">
+    <h2>导入存档</h2>
+    <div class="meta">支持本站导出的 JSON 文件，或原站的 Hex 码 / 旧格式文本。</div>
+    <div class="row">
+        <button type="button" id="pickfile">选择存档文件…</button>
+        <input type="file" id="fileinput" accept=".json,.txt,.sav,application/json,text/plain">
+    </div>
+    <textarea id="paste" placeholder="或直接粘贴原站导出的 Hex 码 / JSON"></textarea>
+    <div class="row">
+        <button type="button" id="importpaste" class="gray">导入粘贴内容</button>
+    </div>
+</div>
+
+<div id="tip"></div>
+<a class="back" href="index.html">← 返回游戏</a>
+
+<script>
+    function filename(n) { return 'baye//data//sango' + n + '.sav'; }
+    function tip(msg, cls) {
+        var t = document.getElementById('tip');
+        t.textContent = msg;
+        t.className = cls || '';
+    }
+    function slotInfo(n) {
+        var a = localStorage[filename(n * 2)];
+        var b = localStorage[filename(n * 2 + 1)];
+        var size = (a ? a.length : 0) + (b ? b.length : 0);
+        return { empty: size < 2000, size: size,
+            name: localStorage[filename(n * 2) + '.name'] || '' };
+    }
+    function renderSlots() {
+        var box = document.getElementById('slots');
+        box.innerHTML = '';
+        for (var n = 0; n < 3; n++) {
+            var info = slotInfo(n);
+            var card = document.createElement('div');
+            card.className = 'card';
+            var h = document.createElement('h2');
+            h.textContent = '存档 ' + (n + 1);
+            var meta = document.createElement('div');
+            meta.className = 'meta';
+            meta.textContent = info.empty ? '（空）'
+                : '约 ' + Math.round(info.size / 1024) + ' KB' + (info.name ? ' · ' + info.name : '');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '导出为文件';
+            btn.disabled = info.empty;
+            btn.addEventListener('click', makeExporter(n));
+            card.appendChild(h); card.appendChild(meta); card.appendChild(btn);
+            box.appendChild(card);
+        }
+    }
+    function makeExporter(n) {
+        return function() {
+            var data = JSON.stringify({
+                name: localStorage[filename(n * 2) + '.name'],
+                lib: localStorage[filename(n * 2) + '.lib'],
+                sav0: localStorage[filename(n * 2)],
+                sav1: localStorage[filename(n * 2 + 1)],
+                ua: navigator.userAgent
+            });
+            var blob = new Blob([data], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sanguo-baye-slot' + (n + 1) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            tip('已导出存档 ' + (n + 1) + '，请在下载提示中保存到「文件」。', 'ok');
+        };
+    }
+    function loadSav(data) {
+        try {
+            if (!data || data.length < 100) throw '内容为空或过短';
+            if (data[0] === '{') {
+                var info = JSON.parse(data);
+                if (!info.sav0 || !info.sav1) throw 'JSON 缺少 sav0/sav1';
+                localStorage[filename(6)] = info.sav0;
+                localStorage[filename(7)] = info.sav1;
+                localStorage[filename(6) + '.lib'] = info.lib;
+                localStorage[filename(7) + '.lib'] = info.lib;
+            } else {
+                var tuple = data.split('/');
+                var len = tuple[0], hex = tuple[1];
+                if (!len || !hex || hex.length != len) throw '存档已损坏';
+                var parts = hex.split('_');
+                localStorage[filename(6)] = parts[0];
+                localStorage[filename(7)] = parts[1];
+            }
+            tip('导入成功，已载入第 4 存档位。返回游戏即可读取。', 'ok');
+        } catch (e) {
+            tip('导入失败：' + e, 'err');
+        }
+    }
+    document.getElementById('pickfile').addEventListener('click', function() {
+        document.getElementById('fileinput').click();
+    });
+    document.getElementById('fileinput').addEventListener('change', function() {
+        var f = this.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function() { loadSav(String(reader.result).trim()); };
+        reader.readAsText(f);
+        this.value = '';
+    });
+    document.getElementById('importpaste').addEventListener('click', function() {
+        loadSav(document.getElementById('paste').value.trim());
+    });
+    renderSlots();
+</script>
+</body>
+</html>

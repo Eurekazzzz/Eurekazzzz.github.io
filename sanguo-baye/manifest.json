@@ -1,0 +1,16 @@
+{
+  "name": "三国霸业",
+  "short_name": "三国霸业",
+  "description": "步步高电子词典《三国霸业》网页模拟器，横屏掌机布局",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#10121c",
+  "theme_color": "#10121c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

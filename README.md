@@ -26,6 +26,7 @@
 | 🐍 贪吃蛇 | [`/snake-game/`](https://eurekazzzz.github.io/snake-game/) | 赛博朋克霓虹风格，HTML5 Canvas |
 | 🔫 战术行动 | [`/shooter-game/`](https://eurekazzzz.github.io/shooter-game/) | Three.js 3D 第一人称射击 |
 | ⚔️ 宝石战争 | [`/match3-game/`](https://eurekazzzz.github.io/match3-game/) | 像素风三消 RPG，4 职业 7 关卡 |
+| 🕹️ 三国霸业 | [`/sanguo-baye/`](https://eurekazzzz.github.io/sanguo-baye/) | 步步高电子词典《三国霸业》WASM 模拟器，横屏掌机按键，PWA 离线 + 存档管理 |
 
 > 🐍 贪吃蛇、🔫 战术行动、⚔️ 宝石战争 来自独立仓库，通过 GitHub Pages 子路径访问。
 
@@ -48,6 +49,13 @@
 │   └── index.html      # 宝石消除游戏
 ├── Gmail/
 │   └── index.html      # 小说阅读器（Gmail 伪装）
+├── sanguo-baye/
+│   ├── index.html      # 三国霸业模拟器（横屏掌机布局）
+│   ├── sav.html        # 存档导出 / 导入
+│   ├── sw.js           # Service Worker 离线缓存
+│   ├── manifest.json   # PWA 清单（添加到主屏幕）
+│   ├── js/             # 模拟器引擎（WASM）与桥接脚本
+│   └── libs/           # 游戏 ROM（SGBY.lib）
 └── pictures/           # 宝石素材图片
 ```
 
